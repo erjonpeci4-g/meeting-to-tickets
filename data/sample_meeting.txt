@@ -1,0 +1,10 @@
+Arta: Okay, let's start. Quick round of updates and anything new.
+Drita: People in Switzerland see due dates one day early, it is a timezone thing.
+Blerim: Sure, I'll do it.
+Lena: Recurring invoices crashed on the leap day test, that has to be fixed.
+Blerim: Assign it to me.
+Blerim: Does anyone know when the accountant is back from holiday?
+Arta: Reminder: the office is closed on Friday for the holiday.
+Lena: What about doing an iOS app after all? Let's add it.
+Drita: I can do it if we agree.
+Arta: Great, thanks everyone.

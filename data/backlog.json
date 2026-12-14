@@ -1,0 +1,182 @@
+[
+ {
+  "id": "T-101",
+  "title": "Invoice PDF export cuts off long item names",
+  "description": "Item names longer than ~40 characters are truncated in the PDF.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-102",
+  "title": "Two-factor authentication for admin accounts",
+  "description": "Admins should log in with a second factor (TOTP).",
+  "source": "backlog"
+ },
+ {
+  "id": "T-103",
+  "title": "Payment reminder emails land in spam",
+  "description": "Gmail and Outlook flag our reminder emails as spam. Check SPF/DKIM.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-104",
+  "title": "Apply new VAT rate to new invoices",
+  "description": "The VAT rate changes from January; new invoices must use it.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-105",
+  "title": "Invoice list is slow for accounts with thousands of invoices",
+  "description": "The invoices page loads everything at once.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-106",
+  "title": "Albanian translation of the settings page",
+  "description": "Settings is still English-only.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-107",
+  "title": "Nightly database backup fails without alerting",
+  "description": "The backup cron failed twice and nobody noticed.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-108",
+  "title": "Upgrade Django to 5.2 LTS",
+  "description": "We are on 4.2, which loses support soon.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-109",
+  "title": "Export customer list to CSV",
+  "description": "Users want to download their clients as a spreadsheet.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-110",
+  "title": "Due dates off by one day in other time zones",
+  "description": "Dates are stored in local time instead of UTC.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-111",
+  "title": "Rate limiting for the public API",
+  "description": "One integration can overload the API.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-112",
+  "title": "Onboarding checklist for new accounts",
+  "description": "A getting-started list: add logo, first client, first invoice.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-113",
+  "title": "Recurring invoices fail on 29 February",
+  "description": "Monthly recurring invoices crash on leap days.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-114",
+  "title": "Audit log of invoice edits",
+  "description": "Record who changed an invoice, what and when.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-115",
+  "title": "Invoice editor is broken on mobile",
+  "description": "The editor table overflows on small screens.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-116",
+  "title": "Add company logo to invoice PDF",
+  "description": "Let users upload a logo that appears on the PDF header.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-117",
+  "title": "Backup codes for two-factor authentication",
+  "description": "Users who lose their phone need one-time backup codes.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-118",
+  "title": "Email payment receipts to clients",
+  "description": "Send a receipt when an invoice is marked paid.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-119",
+  "title": "Weekly revenue summary email for owners",
+  "description": "A Monday email with last week's totals.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-120",
+  "title": "Move file storage to S3",
+  "description": "Attachments are on the app server disk.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-121",
+  "title": "Add Stripe as a payment provider",
+  "description": "Card payments through Stripe.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-122",
+  "title": "Client portal for paying invoices online",
+  "description": "Clients open a link and pay.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-123",
+  "title": "Better search on the products page",
+  "description": "Search should match partial names and SKUs.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-124",
+  "title": "Remove unused feature flags",
+  "description": "About 20 flags are always on.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-125",
+  "title": "Accessibility review of the signup form",
+  "description": "Labels, contrast and keyboard use.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-126",
+  "title": "Set up error tracking with Sentry",
+  "description": "Frontend and backend errors in one place.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-127",
+  "title": "Archive invoices older than ten years",
+  "description": "Legal retention is ten years.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-128",
+  "title": "Bulk delete draft invoices",
+  "description": "Select many drafts and delete them.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-129",
+  "title": "Support EUR, USD and CHF on invoices",
+  "description": "Some clients bill in foreign currencies.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-130",
+  "title": "Unit tests for the tax module",
+  "description": "The VAT code has almost no tests.",
+  "source": "backlog"
+ }
+]
