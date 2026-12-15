@@ -1,0 +1,182 @@
+[
+ {
+  "id": "T-101",
+  "title": "SMS reminders sent twice to some patients",
+  "description": "Patients with two phone numbers on file get every reminder twice.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-102",
+  "title": "Calendar sync with Google Calendar",
+  "description": "Doctors want their appointments to show up in Google Calendar.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-103",
+  "title": "Booking page times out on Monday mornings",
+  "description": "The public booking page is too slow at peak load.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-104",
+  "title": "Automatic logout on shared reception computers",
+  "description": "Sessions stay open for days on the front desk PCs.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-105",
+  "title": "Let patients cancel an appointment online",
+  "description": "Today they have to phone the clinic to cancel.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-106",
+  "title": "Print view cuts off the daily schedule",
+  "description": "Only the first 20 appointments fit on the printed page.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-107",
+  "title": "Waiting list for fully booked days",
+  "description": "Offer a freed slot to the next patient in line.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-108",
+  "title": "Search patients by date of birth",
+  "description": "Reception can only search by name, and many names repeat.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-109",
+  "title": "Upgrade PostgreSQL from 13 to 17",
+  "description": "Version 13 no longer gets security fixes.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-110",
+  "title": "Appointments shift by an hour after the clock change",
+  "description": "Daylight saving moves existing bookings.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-111",
+  "title": "Delete data of patients who leave",
+  "description": "GDPR erasure requests are handled by hand today.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-112",
+  "title": "Doctor profile photos appear rotated",
+  "description": "Phone photos ignore the orientation tag.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-113",
+  "title": "Report of missed appointments per month",
+  "description": "Clinics want to see their no-show numbers.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-114",
+  "title": "Support several branches under one clinic",
+  "description": "Chains need one account with many locations.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-115",
+  "title": "Error when a doctor is removed who has future bookings",
+  "description": "Removing the doctor returns a server error.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-116",
+  "title": "Let patients choose the language of SMS reminders",
+  "description": "Albanian, Serbian or English.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-117",
+  "title": "Calendar sync with Outlook",
+  "description": "Some hospitals use Microsoft 365.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-118",
+  "title": "Let patients move an appointment online",
+  "description": "Pick a new time without calling.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-119",
+  "title": "Report of revenue per doctor",
+  "description": "Monthly totals for each doctor.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-120",
+  "title": "Search appointments by treatment type",
+  "description": "Find all cleanings or check-ups in a week.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-121",
+  "title": "Password rules for staff accounts",
+  "description": "At least 12 characters, no reuse.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-122",
+  "title": "Email confirmation after booking",
+  "description": "Patients without a mobile number need an email.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-123",
+  "title": "Block out holidays in the calendar",
+  "description": "Clinics close on public holidays.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-124",
+  "title": "Doctor biography on the booking page",
+  "description": "A short text about each doctor.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-125",
+  "title": "Move scheduled jobs to a queue",
+  "description": "Cron jobs overlap when they run long.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-126",
+  "title": "Export appointments to PDF",
+  "description": "For clinics that archive on paper.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-127",
+  "title": "Colour codes for treatment types",
+  "description": "Make the calendar easier to read.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-128",
+  "title": "Intake form before the first visit",
+  "description": "Allergies, medication and history.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-129",
+  "title": "Test coverage for the booking rules",
+  "description": "Overlaps and opening hours have few tests.",
+  "source": "backlog"
+ },
+ {
+  "id": "T-130",
+  "title": "Show the clinic on a map",
+  "description": "Patients ask for directions.",
+  "source": "backlog"
+ }
+]

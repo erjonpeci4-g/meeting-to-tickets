@@ -84,8 +84,31 @@ def test_capped_schema_limits_strings_but_not_enums():
     assert s['properties']['reason']['maxLength'] == 300 and 'maxLength' not in s['properties']['next']
 
 
-def test_meetings_file_matches_the_bank():
-    rows = [json.loads(l) for l in (ROOT / 'data' / 'meetings.jsonl').open(encoding='utf8')]
+def test_extractor_keeps_only_lines_that_name_open_work(monkeypatch):
+    async def fake_llm(system, user, schema, num_ctx=4096, tries=3):
+        if schema is graph.PICKED:
+            return {'kind': 'open' if 'broken' in user else 'accept'}
+        return {'title': 'Fix the export', 'details': 'It is broken.', 'owner': 'Ben'}
+    monkeypatch.setattr(graph, 'llm', fake_llm)
+    out = asyncio.run(graph.extractor({'transcript': 'Ana: The export is broken.\n\nBen: I will do it.'}))
+    assert [t['quote'] for t in out['tasks']] == ['The export is broken.']  # the quote is the line, word for word
+
+
+def test_prompt_examples_are_not_about_the_test_meetings():
+    said = ' '.join(g['said'].lower() for name in ('meetings', 'meetings_test')
+                    for l in (ROOT / 'data' / f'{name}.jsonl').open(encoding='utf8') for g in json.loads(l)['gold'])
+    assert not any(w in said for w in ('bakery', 'bread', 'oven', 'cake', 'flour'))
+
+
+def test_tuning_and_held_out_meetings_share_no_task():
+    said = [{g['said'] for l in (ROOT / 'data' / f'{name}.jsonl').open(encoding='utf8') for g in json.loads(l)['gold']}
+            for name in ('meetings', 'meetings_test')]
+    assert not said[0] & said[1]
+
+
+@pytest.mark.parametrize('name', ['meetings', 'meetings_test'])
+def test_meetings_file_matches_the_bank(name):
+    rows = [json.loads(l) for l in (ROOT / 'data' / f'{name}.jsonl').open(encoding='utf8')]
     assert len(rows) == 30 and sum(len(r['gold']) for r in rows) == 84
     first = {}
     for k, r in enumerate(rows):

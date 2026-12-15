@@ -27,10 +27,11 @@ transcript
 ┌────────────┐  chooses the next step (local LLM, checked against what is allowed)
 │ supervisor │◄──────────────────────────────────────────────┐
 └─────┬──────┘                                               │
-      ├──► extractor     action items (title, details, owner, quote) as JSON
+      ├──► extractor     reads one line at a time: open work, accepting, done or none?
+      │                    open work → title, details, owner; the quote is the line itself
       ├──► deduplicator  for each item:                      │
       │                    memory: similar past decision? rejected before → flag it
-      │                    agentic RAG: search_tickets via MCP → judge results →
+      │                    agentic RAG: search_tickets via MCP → judge each result on its own →
       │                    rewrite the query and search again (up to 3 searches) → duplicate / new
       ├──► writer        ticket drafts for new items (title, description, acceptance criteria, labels)
       └──► review        LangGraph interrupt: a person approves or rejects each draft
@@ -53,8 +54,8 @@ Storage: SQLite (tickets, approvals, decisions) · embeddings: bge-m3 · LLM: Ge
 | `mcp_server.py` | The MCP server with the ticket tools (works with any MCP client, such as Claude Desktop) |
 | `store.py` | Tracker, approvals and decision memory (SQLite), hybrid search |
 | `run.py` | Command line: `python run.py meeting.txt` asks you to approve each draft |
-| `data/make_meetings.py` | Builds the 30 test meetings from `data/bank.py` |
-| `eval/run_eval.py` | Runs all 30 meetings and scores them; `eval/gate.py` checks the saved scores in CI |
+| `data/make_meetings.py` | Builds the 30 tuning meetings (`data/bank.py`) and the 30 held-out meetings (`data/bank_test.py`) |
+| `eval/run_eval.py` | Runs the 30 held-out meetings and scores them; `eval/gate.py` checks the saved scores in CI |
 
 ## 5. Build and run
 
@@ -70,13 +71,26 @@ To use the tools from Claude Desktop or Claude Code, add `python mcp_server.py` 
 
 ## Evaluation
 
-**Test set:** 30 meetings of a made-up team building an invoicing app, built from a fixed task bank with the right answers known (`data/bank.py`, fixed seed). 84 task mentions: 30 tasks already in the backlog (worded differently), 30 new tasks, 12 new tasks that come up again in a later meeting (by then they should be duplicates of the ticket created the first time), and 6 ideas the team rejects that come up again later. Each meeting also has 2 to 4 lines that are not tasks (finished work, news, chat, vague wishes). The backlog has hard look-alikes, such as "backup codes for 2FA" next to "2FA for admins".
+**Two sets of 30 meetings**, each built from its own fixed task bank with the right answers known (fixed seed):
+
+- **Tuning set** (`data/bank.py`): a team building an invoicing app. Every prompt and threshold was chosen on it.
+- **Held-out set** (`data/bank_test.py`): a different team building a clinic booking app, with its own backlog. The agent never ran on it until it was frozen, and it was scored once. The scores below are from this set.
+
+Each set has 84 task mentions: 30 already in the backlog (worded differently), 30 new tasks, 12 new tasks that come up again in a later meeting (by then they should be duplicates of the ticket created the first time), and 6 ideas the team rejects that come up again later. Each meeting also has 2 to 4 lines that are not tasks (finished work, news, chat, vague wishes). The backlogs have hard look-alikes, such as "backup codes for 2FA" next to "2FA for admins".
 
 The meetings run in order against one tracker, so tickets created in meeting 3 are there for meeting 9. The person approving is simulated: it approves drafts of real tasks, rejects the rejected ideas with the team's reason, and rejects drafts that aren't tasks.
 
 RESULTS_TABLE
 
-**Caveat:** the meetings are synthetic and short, written from a template bank, so real calls (long, messy, several topics at once) will score lower. The next step is a set of real, anonymised transcripts.
+**Scoring:** an extracted task counts as found when its text or its quote is similar enough (bge-m3 cosine of 0.65 or more) to the right task's title or to the line said in the meeting, matched one to one. The threshold comes from reading the tuning matches by hand: real matches scored 0.78 or more, the closest wrong one 0.60. The gate's targets in `eval/gate.py` were set before any full run.
+
+**What the tuning taught:** the first version failed its own gate (duplicates caught 77%, returning ideas caught 17%), partly because the scorer was too strict and the simulated approver then rejected real tasks. Besides fixing that, three changes mattered for a model this small:
+
+1. Ask about one thing at a time. Asked for a list of tasks it stopped after the first one or added chatter; asked to pick a duplicate from five tickets it mixed up the ids.
+2. Take examples from another world. It copied the examples in its prompt into its answers ("Fix login error on Safari" turned up in a meeting about dark mode). They now come from a bakery, and those steps return only a label.
+3. Use `127.0.0.1`, not `localhost`. On Windows `localhost` tries IPv6 first and added 2 seconds to every model call.
+
+**Caveat:** the meetings are synthetic and short, written from a template bank with one task per line, and both banks have the same author and structure, so real calls (long, messy, several topics at once) will score lower. The next step is a set of real, anonymised transcripts.
 
 ## 6. Launch and signal
 
@@ -85,7 +99,7 @@ RESULTS_TABLE
 - [x] Own MCP server for the ticket tools
 - [x] Agentic RAG over existing tickets (the agent rewrites its search)
 - [x] Human approval before any ticket is created, enforced by the MCP server
-- [x] Eval on 30 meetings, gated in CI
+- [x] Eval on 30 held-out meetings, gated in CI
 - [ ] Connect the MCP server to real Jira or GitHub Issues
 - [ ] Web demo on erjon.me
 

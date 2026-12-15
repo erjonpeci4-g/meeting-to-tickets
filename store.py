@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import requests
 
-OLLAMA = os.getenv('OLLAMA', 'http://localhost:11434')
+OLLAMA = os.getenv('OLLAMA', 'http://127.0.0.1:11434')  # not localhost: on Windows that tries IPv6 first and costs 2 s a call
 EMBED_MODEL = 'bge-m3'
 DB = Path(os.getenv('TRACKER_DB', Path(__file__).parent / 'data' / 'tracker.db'))
 

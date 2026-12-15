@@ -1,6 +1,7 @@
-"""Score the agents on the 30 test meetings, run in order against one tracker that starts with the backlog.
+"""Score the agents on 30 meetings, run in order against one tracker that starts with the backlog.
 
-python eval/run_eval.py              -> eval/results.jsonl, eval/summary.json
+python eval/run_eval.py              -> the 30 held-out meetings: eval/results.jsonl, eval/summary.json
+python eval/run_eval.py --set dev    -> the 30 tuning meetings: eval/results_dev.jsonl, eval/summary_dev.json
 python eval/run_eval.py --limit 3    -> quick run on the first 3 meetings (results not saved)
 
 The human is simulated by an approver that knows the right answers: it approves drafts of real tasks,
@@ -29,16 +30,25 @@ from mcp import Client  # noqa: E402
 import store  # noqa: E402
 from graph import CHAT_MODEL, build, mcp_params, run_meeting, task_text  # noqa: E402
 
-MATCH = 0.70  # an extracted task matches a gold task above this similarity (checked by hand on a sample)
+# An extracted task matches a gold task above this similarity. Set from the tuning meetings, where every
+# extracted task was read by hand: see "Scoring" in the README.
+MATCH = 0.65
+FILES = {'dev': ('data/meetings.jsonl', 'data/backlog.json', '_dev'),
+         'test': ('data/meetings_test.jsonl', 'data/backlog_test.json', '')}
 
 
 def match(tasks, gold):
-    """Pair extracted tasks with gold tasks, most similar first, one to one."""
+    """Pair extracted tasks with gold tasks, most similar first, one to one. The task's text and its quote
+    are each compared with the gold title and with the line said in the meeting; the best of the four counts."""
     if not tasks or not gold:
         return {}
-    a = store.embed([f"{t['title']}. {t['quote']}" for t in tasks])
-    b = store.embed([f"{g['title']}. {g['said']}" for g in gold])
-    sim = (a / np.linalg.norm(a, axis=1, keepdims=True)) @ (b / np.linalg.norm(b, axis=1, keepdims=True)).T
+
+    def unit(texts):
+        v = store.embed(texts)
+        return v / np.linalg.norm(v, axis=1, keepdims=True)
+    mine = [unit([task_text(t) for t in tasks]), unit([t['quote'].strip() or t['title'] for t in tasks])]
+    theirs = [unit([g['title'] for g in gold]), unit([g['said'] for g in gold])]
+    sim = np.max([a @ b.T for a in mine for b in theirs], axis=0)
     pairs, used_t, used_g = {}, set(), set()
     for i, j in sorted(np.ndindex(sim.shape), key=lambda ij: -sim[ij]):
         if sim[i, j] < MATCH:
@@ -52,7 +62,8 @@ def match(tasks, gold):
 
 def code_hash():
     h = hashlib.sha256()
-    for p in ['graph.py', 'store.py', 'mcp_server.py', 'data/meetings.jsonl', 'data/backlog.json', 'eval/run_eval.py']:
+    for p in ['graph.py', 'store.py', 'mcp_server.py', 'eval/run_eval.py',
+              *FILES['dev'][:2], *FILES['test'][:2]]:
         h.update((ROOT / p).read_bytes().replace(b'\r\n', b'\n'))
     return h.hexdigest()[:16]
 
@@ -79,10 +90,12 @@ async def main():
     sys.stdout.reconfigure(encoding='utf-8')
     ap = argparse.ArgumentParser()
     ap.add_argument('--limit', type=int)
+    ap.add_argument('--set', choices=FILES, default='test')
     a = ap.parse_args()
-    meetings = [json.loads(l) for l in (ROOT / 'data' / 'meetings.jsonl').open(encoding='utf8')][:a.limit]
+    meetings_file, backlog_file, suffix = FILES[a.set]
+    meetings = [json.loads(l) for l in (ROOT / meetings_file).open(encoding='utf8')][:a.limit]
     db = store.connect()
-    store.reset(db, json.loads((ROOT / 'data' / 'backlog.json').read_text(encoding='utf8')))
+    store.reset(db, json.loads((ROOT / backlog_file).read_text(encoding='utf8')))
     app = build()
     created_for, rejected_before = {}, set()   # gold task id -> ticket ids created for it; W ids rejected
     rows, routes, approvals_given = [], [], 0
@@ -129,6 +142,7 @@ async def main():
                     want, ok_ids = 'new', set()
                 rows.append({'meeting': m['id'], 'task': g['id'], 'kind': g['kind'], 'found': i is not None,
                              'similarity': pairs.get(i, (None, None))[1] if i is not None else None,
+                             'title': tasks[i]['title'] if i is not None else None,
                              'want': want, 'got': status, 'want_ids': sorted(ok_ids), 'got_id': got,
                              'right': status == want and (want != 'duplicate' or got in ok_ids),
                              'searches': checked[i]['searches'] if status else None})
@@ -139,7 +153,8 @@ async def main():
                     elif g['kind'].startswith('wontdo'):
                         rejected_before.add(g['id'])
             extra = len(tasks) - len(pairs)
-            rows.append({'meeting': m['id'], 'extra_tasks': extra, 'extracted': len(tasks),
+            rows.append({'meeting': m['id'], 'extra_tasks': extra,
+                         'extra_titles': [t['title'] for i, t in enumerate(tasks) if i not in pairs], 'extracted': len(tasks),
                          'created': [c.get('id') for c in out.get('created', [])], 'seconds': round(time.time() - t0, 1)})
             routes += out.get('route', [])
             right = sum(r.get('right', False) for r in rows if r['meeting'] == m['id'] and 'task' in r)
@@ -158,7 +173,7 @@ async def main():
                                "on a.id = t.approval_id and a.used = 1 where t.source = 'agent'").fetchall()
     extracted = sum(r['extracted'] for r in meta)
     summary = {
-        'code': code_hash(), 'model': CHAT_MODEL, 'when': datetime.now().isoformat(timespec='seconds'),
+        'code': code_hash(), 'set': a.set, 'model': CHAT_MODEL, 'when': datetime.now().isoformat(timespec='seconds'),
         'meetings': len(meetings), 'gold_tasks': len(tasks),
         'extraction': {'recall': rate(tasks, 'found'),
                        'precision': round(len(found) / extracted, 3) if extracted else None},
@@ -176,10 +191,10 @@ async def main():
         'seconds_per_meeting': round(sum(r['seconds'] for r in meta) / len(meta), 1),
     }
     if not a.limit:
-        with (ROOT / 'eval' / 'results.jsonl').open('w', encoding='utf8') as f:
+        with (ROOT / 'eval' / f'results{suffix}.jsonl').open('w', encoding='utf8') as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + '\n')
-        (ROOT / 'eval' / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf8')
+        (ROOT / 'eval' / f'summary{suffix}.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf8')
     print(json.dumps(summary, indent=2))
 
 

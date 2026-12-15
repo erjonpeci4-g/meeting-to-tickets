@@ -1,15 +1,21 @@
-"""Build the 30 test meetings from bank.py (fixed seed, so they can be rebuilt exactly).
+"""Build 30 meetings from a task bank (fixed seed, so they can be rebuilt exactly).
 
-python data/make_meetings.py   -> data/meetings.jsonl, data/backlog.json
+python data/make_meetings.py        -> data/meetings.jsonl, data/backlog.json            (bank.py, for tuning)
+python data/make_meetings.py test   -> data/meetings_test.jsonl, data/backlog_test.json  (bank_test.py, held out)
 """
-import json, random
+import json, random, sys
 from pathlib import Path
 
-import bank
+TEST = sys.argv[1:] == ['test']
+if TEST:
+    import bank_test as bank
+else:
+    import bank
 
 HERE = Path(__file__).parent
 N_MEETINGS = 30
-rng = random.Random(7)
+SUFFIX = '_test' if TEST else ''
+rng = random.Random(11 if TEST else 7)
 
 
 def mentions():
@@ -80,10 +86,10 @@ def main():
     for i, items in enumerate(schedule(), 1):
         rows.append({'id': f'M{i:02}', 'transcript': transcript(items),
                      'gold': [dict(t, kind=kind, said=words) for t, words, kind in items]})
-    with (HERE / 'meetings.jsonl').open('w', encoding='utf8') as f:
+    with (HERE / f'meetings{SUFFIX}.jsonl').open('w', encoding='utf8') as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + '\n')
-    (HERE / 'backlog.json').write_text(json.dumps(
+    (HERE / f'backlog{SUFFIX}.json').write_text(json.dumps(
         [{'id': i, 'title': t, 'description': d, 'source': 'backlog'} for i, t, d in bank.BACKLOG], indent=1),
         encoding='utf8')
     kinds = {}

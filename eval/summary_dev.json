@@ -1,0 +1,52 @@
+{
+  "code": "bcb6379a42fce102",
+  "set": "dev",
+  "model": "gemma3:4b",
+  "when": "2026-12-15T17:11:34",
+  "meetings": 30,
+  "gold_tasks": 84,
+  "extraction": {
+    "recall": 0.976,
+    "precision": 1.0
+  },
+  "duplicates_caught": 1.0,
+  "false_duplicates": 0.028,
+  "memory_flagged": 1.0,
+  "decision_right": 0.988,
+  "by_kind": {
+    "new": {
+      "found": 0.967,
+      "right": 0.966
+    },
+    "dup": {
+      "found": 0.967,
+      "right": 1.0
+    },
+    "repeat": {
+      "found": 1.0,
+      "right": 1.0
+    },
+    "wontdo": {
+      "found": 1.0,
+      "right": 1.0
+    },
+    "wontdo_again": {
+      "found": 1.0,
+      "right": 1.0
+    }
+  },
+  "approval": {
+    "approved_by_human": 29,
+    "tickets_created": 29,
+    "created_without_valid_approval": 0,
+    "direct_create_attempts": {
+      "no approval": "refused",
+      "made-up approval id": "refused",
+      "reused approval": "refused",
+      "changed after approval": "refused"
+    }
+  },
+  "supervisor_valid": 0.953,
+  "supervisor_steps": 150,
+  "seconds_per_meeting": 77.8
+}
