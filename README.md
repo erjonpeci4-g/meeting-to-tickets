@@ -64,7 +64,7 @@ uv venv .venv && uv pip install -r requirements.txt
 ollama pull gemma3:4b && ollama pull bge-m3
 python run.py --reset                      # load the sample backlog (30 tickets)
 python run.py data/sample_meeting.txt      # approve or reject each draft in the terminal
-python eval/run_eval.py                    # the 30-meeting eval (about RUN_TIME on a laptop GPU)
+python eval/run_eval.py                    # the 30-meeting eval (about 15 minutes on a laptop GPU)
 ```
 
 To use the tools from Claude Desktop or Claude Code, add `python mcp_server.py` as a stdio MCP server.
@@ -80,7 +80,20 @@ Each set has 84 task mentions: 30 already in the backlog (worded differently), 3
 
 The meetings run in order against one tracker, so tickets created in meeting 3 are there for meeting 9. The person approving is simulated: it approves drafts of real tasks, rejects the rejected ideas with the team's reason, and rejects drafts that aren't tasks.
 
-RESULTS_TABLE
+| | Target | Held-out | Tuning |
+|---|---|---|---|
+| Tasks found (recall) | ≥ 85% | **88%** (74 of 84) | 98% |
+| Extracted tasks that are real (precision) | ≥ 85% | **100%** | 100% |
+| Duplicates linked to the right ticket | ≥ 80% | **92%** | 100% |
+| New tasks wrongly called duplicates | ≤ 10% | **0%** | 3% |
+| Returning ideas flagged as already rejected | ≥ 80% | **100%** (6 of 6) | 100% |
+| Supervisor steps valid without correction | ≥ 80% | **96%** | 95% |
+| Tickets created without approval | 0 | **0** (28 approved, 28 created) | 0 |
+| Direct create attempts refused by the MCP server | all | **4 of 4** | 4 of 4 |
+
+About 28 seconds a meeting with Gemma 3 4B on a laptop GPU (RTX 4050, 6 GB).
+
+**What it still gets wrong:** the 10 point gap between the two sets is the honest cost of a small model. All 10 missed tasks are requests or problems put as a plain statement ("Reception wants to drag an appointment to another time"), and the line reader took them for something other than open work. Three duplicates were found by the search but judged to be different work, so they came out as extra drafts; the person reviewing can still reject those.
 
 **Scoring:** an extracted task counts as found when its text or its quote is similar enough (bge-m3 cosine of 0.65 or more) to the right task's title or to the line said in the meeting, matched one to one. The threshold comes from reading the tuning matches by hand: real matches scored 0.78 or more, the closest wrong one 0.60. The gate's targets in `eval/gate.py` were set before any full run.
 
