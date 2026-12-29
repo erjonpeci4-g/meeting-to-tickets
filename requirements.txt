@@ -1,5 +1,6 @@
-langgraph
-mcp
+langgraph>=1.3,<2
+mcp>=2.3,<3
 numpy
 requests
-pytest
+starlette
+uvicorn

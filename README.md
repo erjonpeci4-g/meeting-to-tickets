@@ -16,7 +16,6 @@ Paste a meeting transcript and get ticket drafts. The agent finds the action ite
 ## 3. Problem and depth
 
 - **Hard parts:** telling real commitments apart from chat, finished work and vague wishes; telling a duplicate from a ticket on the same topic ("2FA for admins" vs "backup codes for 2FA"); remembering *why* something was rejected; making sure no ticket is ever created without a person saying yes.
-- **My depth:** at Borek I build the same kind of thing for conversations (turning what people say into structured work), with structured LLM output and tests for it.
 
 ## 4. Architecture
 
@@ -53,14 +52,27 @@ Storage: SQLite (tickets, approvals, decisions) · embeddings: bge-m3 · LLM: Ge
 | `graph.py` | The LangGraph supervisor, the three agents, human review and create |
 | `mcp_server.py` | The MCP server with the ticket tools (works with any MCP client, such as Claude Desktop) |
 | `store.py` | Tracker, approvals and decision memory (SQLite), hybrid search |
+| `start.py` | One command: installs the packages, gets the models, opens the page |
+| `app.py`, `page.html` | The web page: runs the same graph and passes on the person's decisions |
+| `fonts/` | Geist, the page's font (SIL Open Font License), so the app works offline |
 | `run.py` | Command line: `python run.py meeting.txt` asks you to approve each draft |
 | `data/make_meetings.py` | Builds the 30 tuning meetings (`data/bank.py`) and the 30 held-out meetings (`data/bank_test.py`) |
 | `eval/run_eval.py` | Runs the 30 held-out meetings and scores them; `eval/gate.py` checks the saved scores in CI |
 
 ## 5. Build and run
 
+**The app** (needs Python 3.11+ and [Ollama](https://ollama.com/download); the first start downloads 4.6 GB of models):
+
 ```
-uv venv .venv && uv pip install -r requirements.txt
+python start.py
+```
+
+It opens a page that does one thing at a time: paste a meeting, watch it being read, then say yes or no to each task. `python make_zip.py` builds the download, with only the files the app needs.
+
+**The command line and the eval:**
+
+```
+uv venv .venv && uv pip install -r requirements-dev.txt
 ollama pull gemma3:4b && ollama pull bge-m3
 python run.py --reset                      # load the sample backlog (30 tickets)
 python run.py data/sample_meeting.txt      # approve or reject each draft in the terminal
@@ -114,6 +126,5 @@ About 28 seconds a meeting with Gemma 3 4B on a laptop GPU (RTX 4050, 6 GB).
 - [x] Human approval before any ticket is created, enforced by the MCP server
 - [x] Eval on 30 held-out meetings, gated in CI
 - [ ] Connect the MCP server to real Jira or GitHub Issues
-- [ ] Web demo on erjon.me
 
-**Portfolio plan:** this project is its own entry on erjon.me (erjonpeci4-g/portfolio); its code stays in this repo. The entry is a page with the architecture, the eval scores from `eval/summary.json`, and an interactive demo: paste a transcript, see the drafts, approve or reject them, and see the tickets appear in a demo tracker that resets every hour. Hosting gets agreed with Erjon before anything is deployed, and the portfolio is deployed only when he asks.
+See it at [erjon.me/meeting-to-tickets](https://erjon.me/meeting-to-tickets).
