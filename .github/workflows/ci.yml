@@ -9,6 +9,6 @@ jobs:
         with: {python-version: '3.13'}
       - run: pip install -r requirements-dev.txt
       - name: Unit tests (no model needed)
-        run: pytest -q tests
+        run: python -m pytest -q tests
       - name: Agent eval gate (saved 30-meeting eval must be current and above the bar)
         run: python eval/gate.py
